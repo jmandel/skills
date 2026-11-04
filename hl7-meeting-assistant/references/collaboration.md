@@ -15,7 +15,7 @@ This is a useful shape, not a required number of agents. With fewer slots, combi
 
 Pass the meeting identity/date, exact source and output paths, assigned tab IDs, requested outcome, mutation boundaries, and stop condition. Keep instructions concise. Include the disposition-preservation rule in the Jira writer's contract even if it was stated earlier in the conversation.
 
-For research, ask a question such as “Does HTTP require a header on a 405 response, and what changes if the operation path doesn't exist?” Request the answer, exact source section, and practical implication. Do not ask for an exhaustive report while a vote is imminent.
+For research, pass the specific uncertainty, applicable specification/release, and decision it affects. Request the answer, exact source section, and practical implication. Bound the investigation to what can inform the discussion in time.
 
 Maintain a small runtime ownership record, for example:
 

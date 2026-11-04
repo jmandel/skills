@@ -52,26 +52,13 @@ Audit checks every recorded issue vote by default; `--issues` limits it to speci
 
 ## Field and workflow discovery
 
-Read `/rest/api/2/issue/{key}?expand=names` and `/rest/api/2/issue/{key}/transitions?expand=transitions.fields`. The helper discovers custom fields by their display names and inspects each transition's fields, required flags, allowed values, and destination. These identifiers are HL7 Jira configuration hints, not constants to force into a request:
+Read `/rest/api/2/issue/{key}?expand=names` and `/rest/api/2/issue/{key}/transitions?expand=transitions.fields`. Discover field and transition IDs from the current issue; inspect required flags, allowed values, and workflow destinations.
 
-| Display name | Observed HL7 Jira identifier | Handling |
-|---|---|---|
-| Resolution Vote | `customfield_10510` | `Mover / Seconder : For-Against-Abstain` |
-| Vote Date | `customfield_10525` | Meeting date, `YYYY-MM-DD` |
-| Resolution | `resolution` | Existing disposition; carry its current ID only when required |
-| Resolution Description | `customfield_10618` | Preserve the complete string, including line endings |
-| Change Impact | `customfield_10511` | Preserve existing value, including null |
-| Change Category | `customfield_10512` | Preserve existing value, including null |
-| Specification | `customfield_11302` | Carry the existing array only if required |
-| Work Group | `customfield_11400` | Preserve; do not infer another work group |
+The helper recognizes the field names `Resolution Vote` and `Vote Date`. It formats the vote as `Mover / Seconder : For-Against-Abstain` and the date as `YYYY-MM-DD`. It preserves other fields, including Resolution, Resolution Description, Change Impact, Change Category, Specification, and Work Group. Carry an existing required value unchanged when submitting the transition.
 
-Observed workflows provide useful names to recognize, but always use the freshly returned transition ID:
+The bundled helper includes HL7-specific destination mappings: Persuasive and the modification dispositions map to `Resolved - change required`; Not Persuasive maps to `Resolved - No Change`. It still discovers eligible transitions and their IDs from Jira. Verify that these mappings fit the current workflow; adapt the helper if field names, disposition semantics, or workflow states differ.
 
-- `Will Update Spec` led to `Resolved - change required` for Persuasive, Persuasive with Modification, and Not Persuasive with Modification. It required the existing `resolution` value. An observed ID was `3`.
-- `Reject Request` led to `Resolved - No Change` for Not Persuasive. It exposed vote/date without requiring another resolution submission. An observed ID was `5`.
-- `Admin Resolved` can expose metadata on an already resolved issue and require existing reporter, summary, specification, and resolution. An observed ID was `306`. It is **not** the normal vote-logging path; a separate explicit correction request is needed before using it.
-
-If more than one eligible transition remains, inspect the live metadata and select a reviewed choice with `prepare --transition-id`. A missing required existing field must be surfaced as a focused question. Do not invent a disposition or silently fill an optional field. Impact and category can legitimately remain blank; the observed no-change workflow accepted both as null.
+If more than one eligible transition remains, inspect the live metadata and select a reviewed choice with `prepare --transition-id`. A missing required existing field needs a focused question. Do not invent a disposition or fill an optional field merely to complete bookkeeping. Administrative corrections to already resolved issues require their own requested scope; do not use an administrative transition to bypass a vote-workflow guard.
 
 ## Preservation, duplicates, and uncertain outcomes
 
@@ -84,17 +71,6 @@ If more than one eligible transition remains, inspect the live metadata and sele
 - A plan lock prevents concurrent applies of that plan. Inspect its process and Jira before removing an abandoned lock. Multiple workers still need explicit issue ownership; separate plan files are not a server-side idempotency mechanism.
 - Surface an accidental change and restore the exact prestate when the authorized scope supports it and an exact guard proves the current value is still the agent's edit. An existing instruction to preserve the original ordinarily authorizes correcting the agent's own deviation without another approval. Ask only when the original value, authority, or current ownership is uncertain. Never overwrite an intervening user edit or automatically roll back an unknown concurrent change.
 
-## Impact and category reference
+## Separately requested classification work
 
-These definitions come from HL7 Jira's inline help for **Change Impact** and **Change Category**, with option identifiers available in transition metadata. They support a separately requested classification discussion; they do not authorize changing metadata while logging a vote.
-
-| Field option | Meaning from Jira help | Observed option ID |
-|---|---|---|
-| Non-substantive | Code changes should not be needed, although clarified interpretation can lead to them | `10305` |
-| Compatible, substantive | Existing data stays valid; supporting new data may require code changes | `10314` |
-| Non-compatible | Existing data may become invalid; code changes and conversion may be required | `10325` |
-| Clarification | Improves understanding without a functional change | `10420` |
-| Correction | Fixes a deficiency that prevents the specification working as designed | `10326` |
-| Enhancement | Adds capability | `10306` |
-
-Changing or removing an explicit conformance requirement, including a SHOULD, can be substantive. A reference-only edit is not automatically non-substantive if it removes a local requirement. Preserve the author's classification in vote-only work; do not infer a replacement from this guidance.
+When asked to assess impact or category, read the current field definitions and allowed options in Jira. Explain the proposal's consequences for data validity, implementation behavior, and compatibility, then apply those definitions. Editing volume or wording alone does not establish impact. Keep that assessment separate from vote-only work, which preserves the existing classification.

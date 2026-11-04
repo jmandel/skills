@@ -171,17 +171,15 @@ so report those times accurately.
 
 ## Model and vocabulary choices
 
-The existing 2602 model rejected `context_bias` with API error 3051 in a capability
-check. Voxtral Realtime 3 accepted English and these hints: FHIR, Bulk Data, Data
-Provider, Data Consumer, NDJSON, SUBSETTED, SMART, Jira. A brief parallel comparison
-did not establish a quality gain and included an incorrect initial fragment, so
-the working call stayed on its configured model. Do not automatically switch
-models or rewrite recognized text to force preferred terms.
-
-If a future call explicitly uses a model supporting those options, pass
-`--model voxtral-mini-transcribe-realtime-3 --language en` and repeat
-`--context-bias TERM`. The helper sends settings before any audio and requires
-`session.updated` before calling a connection ready. Check
+Use the configured model unless there is a reason to change it. Check
 [Mistral's realtime documentation](https://docs.mistral.ai/studio/audio/speech-to-text/transcribe-in-realtime)
-and the actual account/model capabilities when changing model features. This
-helper emits source labels without enabling remote-speaker diarization.
+and the account's available models before enabling optional features. Model
+capabilities and transcription quality must be assessed for the intended use.
+
+For a model that supports them, `--language` sets the language and repeated
+`--context-bias TERM` options supply vocabulary hints. Choose hints from the
+current agenda, such as project names or specialized terminology. The helper
+rejects context bias for its legacy 2602 default, sends settings before audio,
+and requires `session.updated` before calling a connection ready. It emits source
+labels without enabling remote-speaker diarization. Preserve the original
+transcript rather than rewriting uncertain speech to match expected terminology.

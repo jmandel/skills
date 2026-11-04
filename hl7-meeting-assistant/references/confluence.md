@@ -92,9 +92,9 @@ For a new bullet, write an action JSON file outside the skill:
 ```json
 {
   "issue": "FHIR-123",
-  "label": "Interop concern:",
+  "label": "Follow-up:",
   "expected_text": null,
-  "html": "<strong>Interop concern:</strong> Retain a <a href=\"https://hl7.org/fhir/R4/http.html\">stable HTTP contract</a>."
+  "html": "<strong>Follow-up:</strong> Review the <a href=\"https://example.test/spec/examples\">proposed examples</a> before the next discussion."
 }
 ```
 
