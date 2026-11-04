@@ -1,6 +1,6 @@
 # Skills
 
-[Claude Code](https://docs.anthropic.com/en/docs/claude-code) skills for automating creative and development workflows.
+AI-agent skills for creative, development, and working-group workflows.
 
 ## Skills
 
@@ -15,3 +15,7 @@ Monitor and guide a Codex (or other AI coding agent) session running in a tmux p
 ### [transcribe-recording](./transcribe-recording)
 
 Transcribe local call recordings to HTML, JSON, and Markdown with Mistral/Voxtral diarization, then map raw speaker IDs to human names.
+
+### [hl7-meeting-assistant](./hl7-meeting-assistant)
+
+Assist live HL7/FHIR working-group and ballot calls with microphone and system-audio transcription, concise Confluence minutes, timely specification research, and Jira vote transitions that preserve proposed dispositions. Includes configurable workstation helpers and guidance for coordinating agents during screen sharing.

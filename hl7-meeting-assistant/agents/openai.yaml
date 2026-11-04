@@ -1,0 +1,4 @@
+interface:
+  display_name: "HL7 Meeting Assistant"
+  short_description: "Live HL7 notes, research, and recorded Jira votes"
+  default_prompt: "Use $hl7-meeting-assistant to help run this HL7 call: follow the discussion, maintain concise minutes, surface relevant sources, and record approved Jira votes without editing dispositions."
