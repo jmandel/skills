@@ -1,74 +1,52 @@
 ---
 name: hl7-meeting-assistant
-description: Assist live HL7/FHIR working-group and ballot-reconciliation calls with microphone and system-audio transcription, timely specification research, concise Confluence minutes, and recorded Jira votes. Use when asked to help run or follow these calls; not for ordinary meeting summaries or offline recording transcription.
+description: Assist live HL7/FHIR working-group and ballot calls with proactive background research, evolving Confluence minutes, and responsive handling of additional user tasks. Use when asked to help follow or support these calls; not for ordinary meeting summaries or offline transcription.
 ---
 
 # HL7 Meeting Assistant
 
-Help the chair follow the discussion, resolve factual questions quickly, maintain useful minutes, and finish accurate vote bookkeeping. Keep the coordinating agent responsive; delegate sustained listening, notes, and Jira work when agents are available.
+Run a few steady background jobs throughout the call: follow the discussion, surface useful context, and keep the minutes current. Keep the coordinating agent's context small so it can respond quickly and take on additional user requests. Parallelize independent work when agents are available; choose roles for the workload rather than imposing a fixed team.
 
-Use the meeting's agenda, working conventions, and requested assistance to choose the work. A design discussion may need research and notes; a ballot call may also need formal vote bookkeeping. The bundled helpers support authenticated Chromium/CDP, classic Confluence, HL7 Jira, and local Voxtral audio; inspect and adapt them when the meeting uses a different setup.
+Honor the user's requested scope; listening-only or research-only instructions narrow these defaults.
 
-For this personal installation, a **live-call invocation** authorizes starting both microphone and headphone/system-output transcription and stopping at clear adjournment. A request to inspect the skill, prepare an agenda, or review old minutes does not start audio. Honor any narrower request or changed preference; this personal authorization does not establish another user's preferences.
+## Core background work
 
-## Essential boundaries
+**Surface relevant context proactively.** Follow the agenda and evolving discussion without waiting for a research question. Look for related issues and prior decisions, applicable technical specifications, contradictions, and consequential considerations the group may be missing. Investigate the points most likely to change the decision. Bring back a concise finding, its implication, and a direct source link; distinguish evidence from inference or an open question. Keep searches bounded to the live topic. See [research-and-notes.md](references/research-and-notes.md).
 
-- **Never change proposed Jira dispositions while recording votes.** Preserve resolution-description text exactly, including apparent typos or inconsistencies. Preserve the existing disposition value, impact, and category. Suggestions belong in chat; changing those fields is a separate, explicitly authorized task.
-- **Use the designated formal vote record for Jira bookkeeping.** The bundled helper reads issue votes from Confluence. A spoken motion, apparent consensus, or transcript tally is insufficient. Read the recorded mover, seconder, counts, and meeting date; do not derive a tally from attendance. If the meeting uses another formal record, adapt the reader and its checks before using the helper.
-- Treat transcription as discussion context, not a formal record or speaker identification. Microphone/headphone labels identify capture sources, not reliably identified participants.
-- Give each Chromium tab one owning agent. Preserve the user's foreground application during screen sharing; prefer background reads and narrow edits within the supported editor.
-- Work within the requested scope. Full live-call assistance includes minutes, research, and recording approved issue votes; a listening-only or research-only request does not authorize those writes. Do not repeatedly seek permission for already authorized actions.
+**Keep Confluence minutes current.** Write and refine concise notes as the discussion develops. Capture the problem, important rationale, settled direction or open question, and established actions/owners. Reshape assistant-owned notes instead of appending a transcript-like sequence. Follow the page's existing structure, preserve participant contributions and formal records, and verify that edits persist. See [confluence.md](references/confluence.md).
 
-## Start the session
+**Stay responsive to the user.** Answer questions and carry out additional tasks while the background work continues. Delegate a bounded task or adjust responsibilities when needed. A side request normally steers the active assignment; it does not silently end listening or note-taking. Relay corrections and changed scope to affected workers promptly.
 
-1. Locate the meeting's notes, date and timezone, agenda, relevant specifications/repositories, and authenticated browser tabs. Identify the formal vote record if vote bookkeeping is in scope. Read existing notes and proposals before acting.
-2. Create a per-meeting runtime directory outside the skill/repository, such as `~/.local/state/hl7-meetings/<date>-<slug>/`. Record page IDs, explicit tab ownership, service names, transcript paths, source cursors, completed issue IDs, and outstanding questions. Never reuse yesterday's tab IDs or issue list.
-3. Start and verify both audio streams using [audio.md](references/audio.md). Confirm the meeting application's actual input/output routing, recent captured/sent audio, and speech from both sources when available. Do not interrupt an existing dictation daemon or change its configuration.
-4. Allocate sustained listening, notes, research, and any vote work according to the workload and available agents. Use [collaboration.md](references/collaboration.md) when delegating; preserve exclusive browser ownership and keep the coordinator responsive.
-5. When following recorded votes, a notes watcher can flag changes for review. Run it under a persistent local supervisor; see [confluence.md](references/confluence.md). Keep stop commands for every started service in the runtime record.
+## Start and sustain the session
 
-## Follow the call
+Locate the current agenda, notes page, meeting date/timezone, relevant specifications or repositories, and authenticated browser tabs. Read enough existing material to understand the live topic. Use current page/tab identities; do not reuse a prior meeting's state.
 
-Read incremental transcript text with separate cursors per reader, typically every 10–20 seconds while discussion is active. Do not repeatedly load the full transcript. Let the notes owner follow the evolving gist while the coordinator answers the user and investigates consequential uncertainties.
+For this personal installation, invoking the skill for a **live call** authorizes microphone and headphone/system-output transcription, with shutdown at clear adjournment. Inspecting the skill or preparing an agenda does not start audio. Honor narrower requests or changed preferences; this authorization does not establish another user's preferences. Use [audio.md](references/audio.md) to verify actual routing, start the isolated listener, and check fresh capture/send progress without interrupting an existing dictation daemon.
 
-Check source freshness as well as worker liveness. A process or agent that exists is not proof of progress. Inspect heartbeat timestamps, error state, current source identity, and audio capture/send progress. If a watcher stalls, obtain a fresh direct read; never treat an old `latest.json` as current evidence. If an agent is idle or awaiting initialization, resume it with a follow-up task rather than only sending a queued message.
+Keep runtime files outside the skill/repository. Record the notes location, current topic, transcript/cursor paths, service stop commands, worker/tab ownership, and unfinished tasks. Use a persistent supervisor for continuous capture or watchers, with a bounded lifetime and explicit shutdown. A vote watcher is useful when vote bookkeeping is requested; it is not required for every meeting.
 
-Surface useful findings promptly in chat: the concrete point, why it changes the decision, and a direct primary-source link. Investigate factual uncertainties that could change the group's decision; choose sources and depth for the question at hand. Stop researching once the live question is answered. See [research-and-notes.md](references/research-and-notes.md) for reusable research and note-taking patterns.
+Use [collaboration.md](references/collaboration.md) to assign independent research and note-taking work. Give each browser tab one owner and preserve foreground focus during screen sharing. The bundled browser helpers target classic Confluence and HL7 Jira; inspect and adapt them for a different editor or workflow.
 
-Follow the page's existing organization and keep notes proportional to the topic. Capture the problem, rationale, decision or open question, and any action/owner. Reshape assistant-owned notes as discussion develops; mark proposals as unsettled. Preserve participant-authored text, formal vote lines, attendance, and useful reference material. Use [confluence.md](references/confluence.md) for guarded edits and independent save verification.
+## Protect context and responsiveness
 
-Communicate findings, completed votes, material capture failures, and unresolved decisions. Avoid flooding the chair with routine polling output or repetitive health reports. Keep progress communication brief and comply with the host's update requirements.
+Read incremental transcript batches with separate cursors for each reader. Keep full transcripts, source documents, and detailed tool output in files; load only relevant excerpts. Workers return short findings with source links, saved-note status, and blockers rather than their full working history. Keep a compact checkpoint of the current topic, decisions, open questions, active tasks, and artifact locations so work can resume without replaying the call.
 
-## Record votes
+Maintain the background loop until adjournment or an explicit stop. Check recent output and source freshness as well as process/agent status; a running capture service is not proof that anyone is reviewing the discussion. Recover a stalled reader from its cursor and a fresh source read. Resume idle workers through the available follow-up mechanism. Share useful findings and material problems promptly; keep routine polling logs out of the user's conversation.
 
-When Jira vote bookkeeping is in scope, use [jira.md](references/jira.md) and `scripts/jira_votes.py`. A settled watcher event is a prompt to inspect, not permission to mutate blindly.
+## Additional tasks and formal records
 
-For each recorded vote:
+Carry out additional tasks within the user's requested scope. Consult only the mechanics needed for that task. Do not impose vote bookkeeping on a discussion-only call or require a new approval for an already authorized action.
 
-1. Re-read the exact issue's Confluence vote and the current Jira proposal and available transitions. Scope the match to the agenda issue, excluding nested links to related tickets.
-2. Prepare a reviewable plan containing the source vote, existing fields, intended vote/date values, transition, and preconditions. The agent reviews this plan; existing user authorization does not require a new approval question per ticket.
-3. Apply only vote/date and the appropriate workflow transition, carrying an existing required disposition value unchanged if Jira requires it. Revalidate the source and proposal immediately before submitting.
-4. Independently read back the issue: verify mover/seconder/count/date/status and exact preservation of the protected fields. Record before/action/after evidence and mark the issue completed only after verification.
+For requested Jira vote recording, use [jira.md](references/jira.md) and `scripts/jira_votes.py`:
 
-If a required field is missing or ambiguous, inspect Jira's current definitions and transition metadata, then ask a focused question when necessary. Optional fields may remain blank. Preserve existing classifications; assessing or changing them is separate from recording a vote.
+- Use a fresh vote from the designated formal record, scoped to the exact issue. Transcription supplies discussion context, not an authoritative tally or reliable speaker identification.
+- Preserve the proposed disposition, complete resolution description, impact, category, and other protected fields. Recording a vote is not permission to revise the proposal.
+- Review the prepared action, revalidate the source and current issue, then independently verify the result. After an uncertain response, read back before retrying.
 
-After an uncertain network result, read back before retrying. If the same vote is already recorded and the issue is in the expected resolved state, report it as complete without a second transition. A different existing vote, source conflict, or changed proposal needs review.
+The bundled vote reader uses Confluence; a different formal source requires adapting its reader and checks. Preserve participant-authored notes, attendance, and formal vote lines during all minutes work. Respect the chair's publication workflow and verify the current page/draft before a final update.
 
 ## Close the session
 
-- At clear adjournment, the audio owner stops the isolated listener immediately and verifies the service and both capture processes have exited. Do not wait for the user to ask again. Keep the text artifacts; no raw audio is recorded by default.
-- Read the final current notes and any relevant shared draft directly. When vote bookkeeping is in scope, reconcile every **recorded** agenda vote with Jira, including items completed after the last watcher heartbeat; leave deferred/unvoted issues alone.
-- Finish concise discussion and follow-up notes, preserving formal votes and attendance. Verify shared-draft persistence. Respect the chair's publication workflow; recheck the published version before any final update. If a concurrent publication already contains the notes, stop rather than republish.
-- Stop watchers and worker loops. Report the notes link, unresolved actions, any completed Jira records or exceptions, and audio shutdown.
+At clear adjournment, stop the isolated listener immediately and verify both capture processes have exited. Finish and verify concise minutes and follow-ups. Reconcile any additional tasks, including a final recorded-vote audit when requested. Stop watchers and worker loops, then report the notes link, useful unresolved items, task outcomes, and audio shutdown.
 
-## Bundled resources
-
-Read only the reference needed for the current work:
-
-- [Audio and transcript runtime](references/audio.md): local Voxtral clone, device selection, persistent launch, health, shutdown, portability.
-- [Confluence mechanics](references/confluence.md): fresh snapshots, issue-scoped votes, watcher, guarded notes, publication checks.
-- [Jira mechanics](references/jira.md): dynamic field/transition discovery, prepared plans, exact preservation, verification.
-- [Agent coordination](references/collaboration.md): role contracts, handoffs, source freshness, recovery.
-- [Research and concise notes](references/research-and-notes.md): when to intervene, primary-source lookup, effective examples.
-
-Scripts are operational helpers, not unattended semantic decision makers. Use their `--help` and the relevant reference. Keep credentials, captured transcripts, meeting snapshots, and audit data out of the skill repository.
+Keep credentials, transcripts, meeting snapshots, and audit data outside the reusable skill repository. Scripts support reliable operations; agents still interpret the discussion and decide which findings merit attention.

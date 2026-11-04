@@ -18,4 +18,4 @@ Transcribe local call recordings to HTML, JSON, and Markdown with Mistral/Voxtra
 
 ### [hl7-meeting-assistant](./hl7-meeting-assistant)
 
-Assist live HL7/FHIR working-group and ballot calls with microphone and system-audio transcription, concise Confluence minutes, timely specification research, and Jira vote transitions that preserve proposed dispositions. Includes configurable workstation helpers and guidance for coordinating agents during screen sharing.
+Support live HL7/FHIR calls with proactive research into related issues, specifications, contradictions, and overlooked considerations; evolving Confluence minutes; and responsive handling of additional user tasks. Includes local audio helpers, guidance for parallel work and compact context, and guarded Jira vote tools when requested.

@@ -1,4 +1,4 @@
 interface:
   display_name: "HL7 Meeting Assistant"
-  short_description: "Live HL7 notes, research, and recorded Jira votes"
-  default_prompt: "Use $hl7-meeting-assistant to help run this HL7 call: follow the discussion, maintain concise minutes, surface relevant sources, and record approved Jira votes without editing dispositions."
+  short_description: "Proactive HL7 research, live minutes, and task support"
+  default_prompt: "Use $hl7-meeting-assistant to support this HL7 call: proactively surface related issues, specifications, contradictions, and missing considerations; keep Confluence minutes current; and stay responsive to my additional requests."

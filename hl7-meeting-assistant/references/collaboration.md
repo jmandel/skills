@@ -1,53 +1,42 @@
 # Coordination during a live call
 
-Keep the coordinator available for the chair. Delegate work with a concrete output and explicit ownership, not broad overlapping assignments.
+Keep the coordinator available to the user while sustained research and note-taking proceed in the background. Delegate independent work with a concrete output and explicit ownership. Use as many roles as the workload warrants; the audio service does not necessarily need a dedicated agent.
 
-| Role | Owns | Sends back |
+| Responsibility | Scope | Returns to the coordinator |
 | --- | --- | --- |
-| Coordinator | User conversation, issue focus, synthesis, unresolved questions | Short findings and decisions; bounded research requests |
-| Audio caretaker | Isolated listener and its service/processes; no browser tabs | Transcript/status paths, startup proof, material failures, shutdown confirmation |
-| Notes/research worker | One Confluence tab; optionally a separate read-only Jira research tab | Saved concise notes, fresh formal vote snapshots, relevant precedent |
-| Jira writer | One dedicated Jira tab; only authorized vote transitions | Per-issue mover/seconder/count/date/status and protected-field verification |
+| Coordinator | User conversation, current topic, synthesis, task allocation | Timely findings and completed user requests |
+| Research | Follow discussion; investigate related issues, specifications, contradictions, and missing considerations | Short finding, source link, decision relevance, uncertainty |
+| Minutes | Follow discussion and maintain the assigned Confluence page | Saved-note status, decisions/open questions, conflicts needing attention |
+| Additional task | A bounded user request, such as Jira vote bookkeeping | Verified result and any unresolved blocker |
 
-This is a useful shape, not a required number of agents. With fewer slots, combine research with the coordinator and supervise audio through its persistent process. Do not create a worker solely to repeat the same polling another worker already does.
+Combine roles when capacity is limited. Separate a lengthy investigation from minutes work when it would otherwise delay updates. Avoid giving multiple workers the same polling or writing assignment.
 
-## Delegation contract
+## Delegate with enough context
 
-Pass the meeting identity/date, exact source and output paths, assigned tab IDs, requested outcome, mutation boundaries, and stop condition. Keep instructions concise. Include the disposition-preservation rule in the Jira writer's contract even if it was stated earlier in the conversation.
+Pass the current meeting/topic, relevant source paths or links, exact assigned tabs, requested outcome, write scope, and stop condition. Include constraints specific to the task, such as preserving proposed dispositions during vote recording. Give research workers discretion to notice relevant issues; do not make them wait for a separate instruction for every lookup.
 
-For research, pass the specific uncertainty, applicable specification/release, and decision it affects. Request the answer, exact source section, and practical implication. Bound the investigation to what can inform the discussion in time.
+For a bounded investigation, identify the uncertainty, applicable specification/release, and decision it affects. Request a concise answer with primary evidence and practical implications. Keep useful findings moving back to the coordinator while they can still influence the discussion.
 
-Maintain a small runtime ownership record, for example:
+Each browser tab has one owner. A handoff requires the previous owner to stop acting before reassignment. Other workers consume saved snapshots or coordinate bounded read-only access. The Confluence owner coordinates any watcher and note edits; a Jira writer owns its own Jira tab. Independent tabs and tasks can proceed in parallel.
 
-```json
-{
-  "meeting_date": "<YYYY-MM-DD>",
-  "timezone": "America/Chicago",
-  "confluence": {"page_id": "<actual-id>", "owner": "notes", "tab": "<actual-tab>"},
-  "jira": {"owner": "votes", "tab": "<actual-tab>"},
-  "audio": {"owner": "audio", "unit": "<actual-user-unit>"},
-  "watcher": {"owner": "notes", "unit": "<actual-user-unit>"},
-  "completed_issues": [],
-  "pending_questions": []
-}
-```
+## Keep working context small
 
-Tab handoffs are explicit: the previous owner confirms it has stopped acting; then update the record and assign the new owner. The watcher belongs to the Confluence owner's responsibility. Other workers consume its files or ask for a fresh snapshot. When the Jira helper performs its immediate read-only Confluence revalidation, coordinate that bounded access with the notes owner; it must not navigate or edit the tab.
+- Give each transcript reader its own cursor and read only new text. Keep full transcripts and detailed evidence in the private runtime directory.
+- Load the relevant source section or issue fields, not entire documents and tool histories by default. Follow a pointer when more detail is needed.
+- Return compact findings: what was found, why it matters now, a source/artifact pointer, and any uncertainty. Do not send every search result or full transcript back to the coordinator.
+- Maintain a concise checkpoint with the current topic, adopted decisions, open questions, active user tasks, artifact paths, ownership, and service stop commands. Keep completed work summarized so an agent can resume without replaying the meeting.
+- Before replacing or resuming a worker, record its unfinished work and cursor position. Transfer the checkpoint and source pointers; fetch fresh evidence before an external write.
 
-## Durable progress and freshness
+Store this state outside the skill repository. Checkpoint information is working memory, not a substitute for current Confluence or Jira state.
 
-Use a per-meeting directory under the user's local state directory. Long-running local services should survive a tool call or conversational turn, with a bounded maximum duration and explicit stop command. Supervision is still necessary: service liveness does not establish source freshness.
+## Sustain and verify background work
 
-Each reader gets its own transcript cursor. Keep concise checkpoints with current issue, source locations, completed votes, unresolved questions, and agent/tab ownership. Do not copy the entire transcript into every agent or every update. Do not store these runtime files in the skill itself.
+Supervise continuous capture and watchers with a persistent process, bounded duration, and explicit stop command. Inspect recent output, heartbeat timestamps, and error state. A live process does not establish fresh data, and a capture process does not cause an idle model worker to read or act on it.
 
-Inspect timestamps against the current clock. For the default five-second notes poll, a heartbeat older than roughly 30 seconds warrants investigation. Check whether the source changed from a live editor to a published page, whether the browser navigated, and whether the watcher or owning agent actually stopped. On failure, publish an error heartbeat instead of leaving an apparently healthy old state. Before each mutation and during final audit, directly fetch the authoritative source again.
+Keep the coordinating turn active while the call is running. If a worker becomes idle or stalls, inspect its status and use the available follow-up/resume mechanism; a queued message alone may not restart it. Catch up from the saved cursor and refresh source state before resuming writes. A watcher failure should expose an error state rather than leave an apparently healthy stale snapshot.
 
-Keep the coordinating turn active while the call is running; answering one side question is not the end of the monitoring assignment. A persistent audio/watcher process captures data, but does not by itself cause an idle language-model worker to review it or update Jira.
+## Incorporate user steering
 
-An agent may be idle or awaiting initialization after an interrupted turn. A queued message alone may not resume it. Inspect its status and use the available follow-up/resume mechanism. On resuming, catch up from the cursor and directly refresh formal sources before mutating them. Do not tell the chair monitoring is active unless a recent heartbeat or new source output supports that statement.
+Answer new questions promptly and execute additional requests while preserving the ongoing background jobs. Adjust priorities or delegate the new work when needed. Relay scope changes and corrections to affected workers, including any changed write boundaries. Stop or replace the original assignment only when the user asks or the new request is incompatible with continuing it.
 
-## Live response discipline
-
-Answer a new user question promptly, then continue the authorized monitoring work. Corrections such as “never change my proposed dispositions” take effect immediately for all writers; relay them and verify any already-started mutation. Do not silently expand “record this vote” into editing the argument or resolution.
-
-Convey results, not polling logs. Useful updates include a source-backed interoperability concern, one completed vote, or a real capture failure. Routine healthy status belongs in a file. At adjournment, explicitly assign shutdown and final audit; do not let all workers assume another worker owns them.
+Convey useful findings, completed requests, and material problems. Keep routine healthy status in the runtime files. At adjournment, explicitly assign audio shutdown, final minutes verification, and completion or handoff of outstanding tasks; do not leave ownership implicit.

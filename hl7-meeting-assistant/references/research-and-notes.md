@@ -2,7 +2,9 @@
 
 ## Notice the question behind the discussion
 
-Investigate a factual uncertainty when resolving it could change the group's decision, proposed wording, or follow-up. Establish the artifact, release, actors, and use case before searching. Do not assume a recurring topic has the same answer as a previous meeting.
+Follow the discussion proactively. Look up related issues, earlier decisions, and relevant specifications even when nobody has explicitly asked a question. Notice contradictions between the discussion, proposed wording, source requirements, or prior decisions, and considerations the group may be overlooking. Prioritize findings that could change the current decision or prevent avoidable follow-up; avoid an exhaustive background survey.
+
+Establish the artifact, release, actors, and use case before searching. Do not assume a recurring topic has the same answer as a previous meeting.
 
 Choose the evidence for the question:
 
@@ -11,6 +13,7 @@ Choose the evidence for the question:
 | What is required, and for whom? | Read the applicable normative text and its scope, including inherited requirements and exceptions. Distinguish requirements from examples or implementation advice. |
 | What changed between releases? | Compare the relevant sections or artifacts in the named releases; follow referenced dependencies where they affect the behavior. Report the bounds of the comparison. |
 | Was this already decided? | Search related issues and minutes, then read the actual disposition and rationale. Check whether the earlier decision covers the current proposal. |
+| Do these claims conflict? | Compare the exact statements, their scope, and their versions. Surface a genuine inconsistency or explain why the apparent conflict disappears under different assumptions. |
 | What would this change affect? | Trace consequences for the implementations, data, validation, or workflows under discussion. Distinguish source-backed facts from an implementation hypothesis. |
 
 Use primary sources and link directly to the relevant section or artifact. Identify whether evidence comes from a published release, a continuous build, or a proposal. If sources disagree or the search is inconclusive, explain the unresolved point instead of manufacturing certainty.
@@ -19,7 +22,7 @@ Return the finding while it can still inform the discussion: what the source est
 
 ## Shape the note around the decision
 
-Preserve enough context for an absent reader to understand the issue, the consequential distinction, and the outcome or next step. Use the page's existing topic/issue organization. Choose the amount of detail for the decision; a complex rationale may need more space than a straightforward disposition.
+Keep the Confluence page current throughout the discussion, without waiting for an explicit note-taking request for each topic. Preserve enough context for an absent reader to understand the issue, the consequential distinction, and the outcome or next step. Use the page's existing topic/issue organization. Choose the amount of detail for the decision; a complex rationale may need more space than a straightforward disposition.
 
 For illustration, a hypothetical discussion about an element's cardinality could produce:
 
