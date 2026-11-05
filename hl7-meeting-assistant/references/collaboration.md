@@ -15,6 +15,8 @@ Combine roles when capacity is limited. Separate a lengthy investigation from mi
 
 Pass the current meeting/topic, relevant source paths or links, exact assigned tabs, requested outcome, write scope, and stop condition. Include constraints specific to the task, such as preserving proposed dispositions during vote recording. Give research workers discretion to notice relevant issues; do not make them wait for a separate instruction for every lookup.
 
+For Jira work, specify whether the worker may suggest text, save chair-directed proposals, record formal votes, or perform another named workflow. If voice commands are delegated, pass the established speaker/source mapping and the exact instruction with its target issue. Keep proposed-field editing and vote-only preservation rules distinct.
+
 For a bounded investigation, identify the uncertainty, applicable specification/release, and decision it affects. Request a concise answer with primary evidence and practical implications. Keep useful findings moving back to the coordinator while they can still influence the discussion.
 
 Each browser tab has one owner. A handoff requires the previous owner to stop acting before reassignment. Other workers consume saved snapshots or coordinate bounded read-only access. The Confluence owner coordinates any watcher and note edits; a Jira writer owns its own Jira tab. Independent tabs and tasks can proceed in parallel.

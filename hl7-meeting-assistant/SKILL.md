@@ -37,6 +37,8 @@ Maintain the background loop until adjournment or an explicit stop. Check recent
 
 Carry out additional tasks within the user's requested scope. Consult only the mechanics needed for that task. Do not impose vote bookkeeping on a discussion-only call or require a new approval for an already authorized action.
 
+For help choosing classifications, drafting dispositions, or populating Jira resolution screens, read [the HL7 resolution guide](references/jira-resolution-guide.md). It explains workflow states, disposition choices, category versus impact, and chair-directed voice commands. When authorized, save proposed fields through Propose Disposition and verify them; distinguish that draft from a formally adopted resolution. Establish the designated speaker from session context rather than assuming every microphone segment is a chair instruction.
+
 For requested Jira vote recording, use [jira.md](references/jira.md) and `scripts/jira_votes.py`:
 
 - Use a fresh vote from the designated formal record, scoped to the exact issue. Transcription supplies discussion context, not an authoritative tally or reliable speaker identification.

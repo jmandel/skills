@@ -138,8 +138,10 @@ interval around explicit decisions and closing. Keep routine health updates in
 the file; report missing coverage, errors or recovery to the coordinating agent.
 Source labels distinguish local input from output audio, not individual remote
 speakers. Keep raw transcription intact; misheard acronyms and normative words
-are possible. Formal votes and issue mutations must use the meeting's designated
-written record and the skill's decision workflow.
+are possible. Formal vote recording uses the meeting's designated written record.
+Explicit voice commands can authorize other in-scope tasks, including proposed
+disposition edits, using the speaker mapping and workflow in
+[jira-resolution-guide.md](jira-resolution-guide.md).
 
 Capture stalls/errors, fatal API/config errors, exhausted retries, or a full audio
 buffer stop the session and clean up both capture processes. Transient connection

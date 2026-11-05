@@ -18,7 +18,7 @@ Choose the evidence for the question:
 
 Use primary sources and link directly to the relevant section or artifact. Identify whether evidence comes from a published release, a continuous build, or a proposal. If sources disagree or the search is inconclusive, explain the unresolved point instead of manufacturing certainty.
 
-Return the finding while it can still inform the discussion: what the source establishes, how it affects the current choice, and any remaining uncertainty. Stop once the question is answered. A research finding is not an adopted decision; let the meeting's recorded outcome govern formal notes and Jira changes.
+Return the finding while it can still inform the discussion: what the source establishes, how it affects the current choice, and any remaining uncertainty. Stop once the question is answered. Distinguish research findings and authorized proposed dispositions from adopted decisions; only record an outcome as settled when the meeting establishes it.
 
 ## Shape the note around the decision
 

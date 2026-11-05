@@ -1,6 +1,8 @@
 # Recording Jira votes
 
-Use this workflow when authorized to log a working-group or ballot resolution vote. A vote recorded under the issue in the designated Confluence meeting notes is the authority. Audio, discussion summaries, proposed wording, attendance counts, and another issue's vote do not authorize a Jira update. Exclude approval of the previous meeting's minutes.
+For disposition meanings, resolution-screen fields, category/impact definitions, and authorized proposal editing, read [the HL7 resolution guide](jira-resolution-guide.md). This file and `jira_votes.py` cover vote-only operations; they do not implement every HL7 resolution workflow.
+
+Use this workflow when authorized to log a working-group or ballot resolution vote. A vote recorded under the issue in the designated Confluence meeting notes is the authority for the formal resolution transition. Audio, discussion summaries, proposed wording, attendance counts, and another issue's vote do not establish an adopted issue vote. Exclude approval of the previous meeting's minutes. A separate chair-directed instruction may authorize editing proposed fields as described in the resolution guide.
 
 The Jira `resolution` field may already contain the **proposed disposition while status is Triaged**. Preserve it. Logging a vote does not authorize revising the resolution description, disposition, impact, category, or other proposed fields. Wording concerns do not block logging an otherwise complete vote. Do not repair, normalize, or supplement proposed text, even when a discrepancy seems obvious.
 
@@ -71,6 +73,4 @@ If more than one eligible transition remains, inspect the live metadata and sele
 - A plan lock prevents concurrent applies of that plan. Inspect its process and Jira before removing an abandoned lock. Multiple workers still need explicit issue ownership; separate plan files are not a server-side idempotency mechanism.
 - Surface an accidental change and restore the exact prestate when the authorized scope supports it and an exact guard proves the current value is still the agent's edit. An existing instruction to preserve the original ordinarily authorizes correcting the agent's own deviation without another approval. Ask only when the original value, authority, or current ownership is uncertain. Never overwrite an intervening user edit or automatically roll back an unknown concurrent change.
 
-## Separately requested classification work
-
-When asked to assess impact or category, read the current field definitions and allowed options in Jira. Explain the proposal's consequences for data validity, implementation behavior, and compatibility, then apply those definitions. Editing volume or wording alone does not establish impact. Keep that assessment separate from vote-only work, which preserves the existing classification.
+The [resolution guide](jira-resolution-guide.md) covers separately requested classification work and proposal editing. Vote-only work preserves the existing classification and wording.
