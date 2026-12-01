@@ -93,7 +93,7 @@ Passing `--output-dir` to `stop` flushes any still-open speaker spans closed dur
 
 ### Target interwoven Markdown format
 
-`compile` correlates `[headphones]` transcript lines against `speakers.jsonl` (`dominant_span` first, then `tile_span`, shifted by `--lag-seconds` to account for receipt-time lag), maps `[microphone]` to `--local-speaker` (default `Local microphone`), labels unmatched remote lines `[Remote / unattributed]` without fabricating names, and coalesces consecutive fragments from the same attributed speaker into paragraphs:
+`compile` emits a single chronological stream of uniform timestamped rows (`speech`, `chat`, `hand raise`, `hand lower`, `join`, `leave`) without duplicating chats or activity logs into separate tables at the end. It correlates `[headphones]` transcript lines against `speakers.jsonl` (`dominant_span` first, then `tile_span`, shifted by `--lag-seconds` to account for receipt-time lag), maps `[microphone]` to `--local-speaker` (default `Local microphone`), labels unmatched remote lines `[Remote / unattributed]` without fabricating names, and coalesces consecutive fragments from the same attributed speaker into a single row:
 
 ```markdown
 # <Title>
@@ -104,35 +104,14 @@ Passing `--output-dir` to `stop` flushes any still-open speaker spans closed dur
 - **Attendees observed:** N (Alphabetical, Roster, Names)
 - **Sources:** `transcript.txt`, `speakers.jsonl`, `chat.jsonl`, `hands.jsonl`, `roster_events.jsonl`, `roster.json`
 
-## Interwoven Call Timeline
+## Call Log
 
-**[HH:MM:SS] Speaker Name:** Coalesced speech paragraph... *(overlap: Other Speaker)*
-
-> **[HH:MM:SS] Chat — Author:** Posted chat text — [Link Label](https://example.org/spec)
-
-*[HH:MM:SS] Hand raised: Participant Name*
-
-*[HH:MM:SS] Hand lowered: Participant Name*
-
-*[HH:MM:SS] Joined: Participant Name*
-
-*[HH:MM:SS] Left: Participant Name*
-
-## Chat & Shared Links
-
-| Time | Author | Message | Links |
-| --- | --- | --- | --- |
-| HH:MM:SS | Author | Posted chat text | [Link Label](https://example.org/spec) |
-
-### Shared Links
-
-- [Link Label](https://example.org/spec) — shared by Author at HH:MM:SS
-
-## Attendance & Activity Summary
-
-### Cumulative Roster
-### Join / Leave Log
-### Hand-Raise Log
+- `[HH:MM:SS]` **speech** · **Speaker Name:** Coalesced speech paragraph... *(overlap: Other Speaker)*
+- `[HH:MM:SS]` **chat** · **Author:** Posted chat text — [Link Label](https://example.org/spec)
+- `[HH:MM:SS]` **hand raise** · **Participant Name**
+- `[HH:MM:SS]` **hand lower** · **Participant Name**
+- `[HH:MM:SS]` **join** · **Participant Name**
+- `[HH:MM:SS]` **leave** · **Participant Name**
 
 ---
 

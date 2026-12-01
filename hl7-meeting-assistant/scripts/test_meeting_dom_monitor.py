@@ -845,43 +845,31 @@ class CompileCallRecordTests(unittest.TestCase):
         self.assertIn("- **Timezone:** UTC-05:00", md)
         self.assertIn("- **Attendees observed:** 3 (Alex Example, Jordan Test, Taylor Sample)", md)
 
-        # Verify coalesced turn + overlap + chronological interleaving
+        # Verify coalesced turn + overlap + chronological timestamped rows (no end-of-doc chat table)
+        self.assertIn("## Call Log", md)
         expected_order = [
-            "**[10:00:05] Alex Example:** Welcome everyone to the weekly call. Today we have two Jira trackers. *(overlap: Taylor Sample)*",
-            "> **[10:00:09] Chat — Taylor Sample:** Here is the Jira ticket — [FHIR-12345](https://jira.hl7.org/browse/FHIR-12345)",
-            "**[10:00:12] Alex Example:** Let's start with the first one.",
-            "*[10:00:15] Joined: Jordan Test*",
-            "**[10:00:18] Josh Mandel:** Sounds good, sharing my screen now.",
-            "*[10:00:20] Hand raised: Jordan Test*",
-            "**[10:00:25] Jordan Test:** I have a quick question on scope.",
-            "*[10:00:27] Hand lowered: Jordan Test*",
-            "> **[10:00:30] Chat — Alex Example:** Also see https://jira.hl7.org/browse/FHIR-12345 and spec — [FHIR R5](https://hl7.org/fhir/R5/)",
-            "*[10:00:35] Left: Taylor Sample*",
-            "**[10:00:45] [Remote / unattributed]:** Anyone else seeing that issue?",
+            "- `[10:00:05]` **speech** · **Alex Example:** Welcome everyone to the weekly call. Today we have two Jira trackers. *(overlap: Taylor Sample)*",
+            "- `[10:00:09]` **chat** · **Taylor Sample:** Here is the Jira ticket — [FHIR-12345](https://jira.hl7.org/browse/FHIR-12345)",
+            "- `[10:00:12]` **speech** · **Alex Example:** Let's start with the first one.",
+            "- `[10:00:15]` **join** · **Jordan Test**",
+            "- `[10:00:18]` **speech** · **Josh Mandel:** Sounds good, sharing my screen now.",
+            "- `[10:00:20]` **hand raise** · **Jordan Test**",
+            "- `[10:00:25]` **speech** · **Jordan Test:** I have a quick question on scope.",
+            "- `[10:00:27]` **hand lower** · **Jordan Test**",
+            "- `[10:00:30]` **chat** · **Alex Example:** Also see https://jira.hl7.org/browse/FHIR-12345 and spec — [FHIR R5](https://hl7.org/fhir/R5/)",
+            "- `[10:00:35]` **leave** · **Taylor Sample**",
+            "- `[10:00:45]` **speech** · **[Remote / unattributed]:** Anyone else seeing that issue?",
         ]
         positions = []
         for snippet in expected_order:
             pos = md.find(snippet)
-            self.assertNotEqual(pos, -1, f"Missing expected timeline line: {snippet}\n---\n{md}")
+            self.assertNotEqual(pos, -1, f"Missing expected timeline row: {snippet}\n---\n{md}")
             positions.append(pos)
         self.assertEqual(positions, sorted(positions), "Timeline entries are not in chronological order")
 
-        # Verify Chat & Shared Links deduplication
-        self.assertIn("## Chat & Shared Links", md)
-        self.assertIn("### Shared Links", md)
-        shared_section = md.split("### Shared Links", 1)[1].split("## Attendance & Activity Summary", 1)[0]
-        self.assertEqual(shared_section.count("https://jira.hl7.org/browse/FHIR-12345"), 1)
-        self.assertIn("https://hl7.org/fhir/R5/", shared_section)
-
-        # Verify Attendance & Activity Summary + caveat footer
-        self.assertIn("## Attendance & Activity Summary", md)
-        self.assertIn("### Cumulative Roster", md)
-        self.assertIn("### Join / Leave Log", md)
-        self.assertIn("- **[10:00:15]** Joined: Jordan Test", md)
-        self.assertIn("- **[10:00:35]** Left: Taylor Sample", md)
-        self.assertIn("### Hand-Raise Log", md)
-        self.assertIn("- **[10:00:20]** Hand raised: Jordan Test", md)
-        self.assertIn("- **[10:00:27]** Hand lowered: Jordan Test", md)
+        # Confirm no separate chat/activity tables at the end, and caveat footer preserved
+        self.assertNotIn("## Chat & Shared Links", md)
+        self.assertNotIn("## Attendance & Activity Summary", md)
         self.assertIn("not an authoritative formal vote record", md)
 
     def test_compile_dominant_preferred_over_tile_and_lag_offset(self):
@@ -907,7 +895,7 @@ class CompileCallRecordTests(unittest.TestCase):
             lag_seconds=5.5,
         )
         md_early = self.output_path.read_text(encoding="utf-8")
-        self.assertIn("**[15:00:10] Dominant Earlier:** Testing lag offset.", md_early)
+        self.assertIn("- `[15:00:10]` **speech** · **Dominant Earlier:** Testing lag offset.", md_early)
 
         # With lag=1.0 -> est=15:00:09.0 -> matches Dominant Later (and does NOT spuriously mark overlap with non-overlapping Tile Earlier)
         m.compile_call_record(
@@ -917,7 +905,7 @@ class CompileCallRecordTests(unittest.TestCase):
             lag_seconds=1.0,
         )
         md_late = self.output_path.read_text(encoding="utf-8")
-        self.assertIn("**[15:00:10] Dominant Later:** Testing lag offset.", md_late)
+        self.assertIn("- `[15:00:10]` **speech** · **Dominant Later:** Testing lag offset.", md_late)
         self.assertNotIn("*(overlap:", md_late)
 
     def test_compile_graceful_with_missing_or_empty_optional_files(self):
@@ -940,12 +928,9 @@ class CompileCallRecordTests(unittest.TestCase):
         self.assertEqual(summary["unattributed_remote_lines"], 2)
         self.assertEqual(summary["attributed_remote_lines"], 0)
         md = self.output_path.read_text(encoding="utf-8")
-        self.assertIn("**[15:00:05] [Remote / unattributed]:** First remote line. Second remote line.", md)
-        self.assertIn("**[15:00:09] Local microphone:** Local reply.", md)
-        self.assertIn("*No chat messages recorded.*", md)
-        self.assertIn("*No roster data recorded.*", md)
-        self.assertIn("*No join/leave transitions recorded.*", md)
-        self.assertIn("*No hand-raise transitions recorded.*", md)
+        self.assertIn("- `[15:00:05]` **speech** · **[Remote / unattributed]:** First remote line. Second remote line.", md)
+        self.assertIn("- `[15:00:09]` **speech** · **Local microphone:** Local reply.", md)
+        self.assertIn("- **Attendees observed:** None recorded", md)
 
         # Also works when --dom-dir does not exist at all
         out2 = self.root / "no-dom.md"
@@ -989,7 +974,7 @@ class CompileCallRecordTests(unittest.TestCase):
         self.assertEqual(payload["title"], "CLI Title")
         md = self.output_path.read_text(encoding="utf-8")
         self.assertIn("# CLI Title", md)
-        self.assertIn("**[15:00:05] Chair Name:** CLI test line.", md)
+        self.assertIn("- `[15:00:05]` **speech** · **Chair Name:** CLI test line.", md)
 
         with self.assertRaises(m.GuardError):
             m.compile_call_record(

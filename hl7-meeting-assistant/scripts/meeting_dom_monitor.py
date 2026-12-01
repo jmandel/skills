@@ -1556,7 +1556,7 @@ def compile_call_record(
         f"- **Attendees observed:** {attendees_meta}",
         f"- **Sources:** {sources_meta}",
         "",
-        "## Interwoven Call Timeline",
+        "## Call Log",
         "",
     ]
 
@@ -1569,7 +1569,7 @@ def compile_call_record(
             kind = item["kind"]
             if kind == "transcript":
                 overlap_suffix = f" *(overlap: {', '.join(item['overlaps'])})*" if item["overlaps"] else ""
-                lines.append(f"**[{hms}] {item['speaker']}:** {item['text']}{overlap_suffix}")
+                lines.append(f"- `[{hms}]` **speech** · **{item['speaker']}:** {item['text']}{overlap_suffix}")
             elif kind == "chat":
                 body = " ".join(item["text"].splitlines()).strip()
                 extra_links = [
@@ -1578,73 +1578,16 @@ def compile_call_record(
                     if link["href"] not in body and link["href"].rstrip("/") not in body
                 ]
                 link_suffix = f" — {', '.join(extra_links)}" if extra_links else ""
-                lines.append(f"> **[{hms}] Chat — {item['author']}:** {body}{link_suffix}")
+                lines.append(f"- `[{hms}]` **chat** · **{item['author']}:** {body}{link_suffix}")
             elif kind == "hand_raised":
-                lines.append(f"*[{hms}] Hand raised: {item['participant']}*")
+                lines.append(f"- `[{hms}]` **hand raise** · **{item['participant']}**")
             elif kind == "hand_lowered":
-                lines.append(f"*[{hms}] Hand lowered: {item['participant']}*")
+                lines.append(f"- `[{hms}]` **hand lower** · **{item['participant']}**")
             elif kind == "joined":
-                lines.append(f"*[{hms}] Joined: {item['participant']}*")
+                lines.append(f"- `[{hms}]` **join** · **{item['participant']}**")
             elif kind == "left":
-                lines.append(f"*[{hms}] Left: {item['participant']}*")
-            lines.append("")
-
-    lines.append("## Chat & Shared Links")
-    lines.append("")
-    if not normalized_chat:
-        lines.append("*No chat messages recorded.*")
+                lines.append(f"- `[{hms}]` **leave** · **{item['participant']}**")
         lines.append("")
-    else:
-        lines.append("| Time | Author | Message | Links |")
-        lines.append("| --- | --- | --- | --- |")
-        for chat in normalized_chat:
-            hms = chat["dt"].astimezone(display_tz).strftime("%H:%M:%S")
-            link_cell = ", ".join(_format_md_link(link) for link in chat["links"]) if chat["links"] else "—"
-            lines.append(
-                f"| {hms} | {_escape_md_cell(chat['author'])} | {_escape_md_cell(chat['text'])} | {_escape_md_cell(link_cell)} |"
-            )
-        lines.append("")
-
-    if shared_links:
-        lines.append("### Shared Links")
-        lines.append("")
-        for link in shared_links:
-            hms = link["dt"].astimezone(display_tz).strftime("%H:%M:%S")
-            lines.append(f"- {_format_md_link(link)} — shared by {link['author']} at {hms}")
-        lines.append("")
-
-    lines.append("## Attendance & Activity Summary")
-    lines.append("")
-    lines.append("### Cumulative Roster")
-    lines.append("")
-    if sorted_attendees:
-        for name in sorted_attendees:
-            lines.append(f"- {name}")
-    else:
-        lines.append("*No roster data recorded.*")
-    lines.append("")
-
-    lines.append("### Join / Leave Log")
-    lines.append("")
-    if normalized_roster_events:
-        for evt in normalized_roster_events:
-            hms = evt["dt"].astimezone(display_tz).strftime("%H:%M:%S")
-            label = "Joined" if evt["kind"] == "joined" else "Left"
-            lines.append(f"- **[{hms}]** {label}: {evt['participant']}")
-    else:
-        lines.append("*No join/leave transitions recorded.*")
-    lines.append("")
-
-    lines.append("### Hand-Raise Log")
-    lines.append("")
-    if normalized_hands:
-        for evt in normalized_hands:
-            hms = evt["dt"].astimezone(display_tz).strftime("%H:%M:%S")
-            label = "Hand raised" if evt["kind"] == "hand_raised" else "Hand lowered"
-            lines.append(f"- **[{hms}]** {label}: {evt['participant']}")
-    else:
-        lines.append("*No hand-raise transitions recorded.*")
-    lines.append("")
 
     lines.extend([
         "---",
