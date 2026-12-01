@@ -137,7 +137,10 @@ Read discussion in useful batches, typically every 15–30 seconds, and shorten 
 interval around explicit decisions and closing. Keep routine health updates in
 the file; report missing coverage, errors or recovery to the coordinating agent.
 Source labels distinguish local input from output audio, not individual remote
-speakers. Keep raw transcription intact; misheard acronyms and normative words
+speakers. For optional browser-tab remote-speaker spans and posted meeting chat,
+use [meeting-platform-dom.md](meeting-platform-dom.md) and
+`scripts/meeting_dom_monitor.py` (read-only discussion context only; run `stop`
+at adjournment). Keep raw transcription intact; misheard acronyms and normative words
 are possible. Formal vote recording uses the meeting's designated written record.
 Explicit voice commands can authorize other in-scope tasks, including proposed
 disposition edits, using the speaker mapping and workflow in

@@ -591,7 +591,7 @@ def update_note(config, action, directory, verify_seconds=90, reader=read_snapsh
 
 
 def add_config(parser):
-    parser.add_argument("--host", default="localhost:9333", help="CDP host:port")
+    parser.add_argument("--host", default="localhost:9334", help="CDP host:port (dedicated HL7 browser)")
     parser.add_argument("--tab", required=True, help="Assigned Confluence tab ID; no fallback or navigation")
     parser.add_argument("--page-id", required=True)
     parser.add_argument("--draft-id", help="Required when the assigned tab uses a draftId URL")

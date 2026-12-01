@@ -2,7 +2,7 @@
 
 Usage:
     from cdp import CDP
-    c = CDP(target_id)            # from http://localhost:9222/json
+    c = CDP(target_id)            # from http://localhost:9334/json
     c.eval("document.title")
     c.click(x, y)                  # real mouse events (needed for many Google UIs)
     c.type("hello")                # Input.insertText into the focused element
@@ -19,7 +19,7 @@ _KEYCODES = {"Enter": 13, "Tab": 9, "Escape": 27, "Backspace": 8, "ArrowDown": 4
 
 
 class CDP:
-    def __init__(self, target_id, host="localhost:9222", timeout=30):
+    def __init__(self, target_id, host="localhost:9334", timeout=30):
         # Serialize bundled helpers on a tab, including bounded cross-agent reads.
         # Role ownership still governs who may navigate or mutate that tab.
         self.ws = None

@@ -2,13 +2,57 @@
 
 Use `scripts/confluence.py` for the existing HL7 Confluence minutes page in an assigned, authenticated browser tab. It reads the editor and REST storage without navigating, focusing, or publishing. Set the canonical numeric page ID and, when the tab uses `draftId=...`, that exact draft ID. A resumed draft's ID is not the canonical page ID.
 
+## Dedicated HL7 browser
+
+This personal workstation uses `/home/jmandel/work/hl7/chromium-profile` as Chromium's persistent **user data directory**, with CDP bound to `127.0.0.1:9334`. The neutral HL7 directory is shared across meeting projects. Keep profile data and browser logs outside the reusable skill and source repositories.
+
+Launch the browser with the current agenda URL:
+
+```bash
+/home/jmandel/work/hl7/open-browser.sh "$HL7_AGENDA_URL"
+```
+
+The launcher runs `/usr/bin/chromium --user-data-dir=/home/jmandel/work/hl7/chromium-profile --remote-debugging-address=127.0.0.1 --remote-debugging-port=9334 --no-first-run --no-default-browser-check`, followed by its arguments. When launching from an agent, detach the process and redirect its output to a runtime log so the browser remains open after the tool call. Reuse this profile across calls; the user signs into Confluence and Jira there once, with normal session expiry thereafter.
+
+Use `HL7_CDP_HOST=localhost:9334` for the meeting helpers. Before reusing a listener, verify its profile identity through its process arguments or `chrome://version` (Profile Path should be `/home/jmandel/work/hl7/chromium-profile/Default`). A responding CDP port alone does not identify the profile. If another browser occupies the port, inspect the conflict rather than connecting to it or closing it automatically. Do not fall back to an unqualified `chromium` launch, the personal default profile, or a different historical CDP port.
+
+## Write tables, macros, and other formatted content
+
+On this classic Confluence installation, the established method is browser scripting through CDP, with two different representations. Clipboard paste is unnecessary; neither Markdown tables nor raw storage markup should be pasted into the visual editor expecting automatic conversion.
+
+- **Creating or updating published pages:** use same-origin `fetch` in the authenticated Confluence tab to call the REST API. Send XHTML-style content in `body.storage.value` with `body.storage.representation: "storage"`. Create with `POST /rest/api/content` (including the title, space key, and parent in `ancestors`); update with `PUT /rest/api/content/{page_id}` using the current title and next version. These operations publish content, so use them within the user's authorized scope and follow the fresh-read/version checks below. The bundled helper does not provide these writes.
+- **Editing a live shared draft:** change the intended nodes in `window.tinymce.get('wysiwygTextarea')` through an undo transaction, then call `nodeChanged()`, `setDirty(true)`, and `dispatch('change')`. Use editor HTML, preserving the surrounding body. The `update-note` helper below implements this for narrow discussion bullets; tables and other structures require inspecting the actual editor layout. Storage macros (`ac:*` and `ri:*`) are not interchangeable with TinyMCE's editor markup. Inspect a working editor example or the installation's conversion mechanism before inserting a macro into a draft.
+
+Tables use ordinary table markup in storage; Confluence features use native macros and resource references. For example:
+
+```xml
+<table><tbody>
+  <tr><th>Topic</th><th>Follow-up</th></tr>
+  <tr><td>Accession search</td><td>Review implementation examples.</td></tr>
+</tbody></table>
+<ac:structured-macro ac:name="expand">
+  <ac:parameter ac:name="title">Background</ac:parameter>
+  <ac:rich-text-body><p>Supporting context.</p></ac:rich-text-body>
+</ac:structured-macro>
+<ac:image><ri:attachment ri:filename="diagram.png" /></ac:image>
+<ac:link><ri:attachment ri:filename="diagram.svg" />
+  <ac:plain-text-link-body><![CDATA[Download SVG]]></ac:plain-text-link-body>
+</ac:link>
+```
+
+Escape text and attribute values when generating storage. For page links, use an `ac:link` containing `ri:page ri:content-title="..."`; inspect existing storage for the installation's anchor/link conventions.
+
+An unqualified attachment reference resolves on the containing page. When moving a diagram to another page, copy/upload its attachments there before removing the old displayed content, or explicitly reference the source page. Upload files as multipart `FormData` to `/rest/api/content/{page_id}/child/attachment` with `X-Atlassian-Token: no-check`; let the browser set the multipart content type. A PNG preview plus an SVG download preserves both convenient display and the original vector file.
+
+Verify saved storage and Confluence's rendered `body.view`: check table structure, macro rendering, page/anchor links, and attachment downloads. Inspect the rendered page visually when layout matters. For draft edits, verify persisted draft content as described below; changed editor DOM alone does not establish a saved change.
+
 ## Read a current snapshot
 
 The examples use shell variables for values discovered for this meeting; do not copy a previous meeting's IDs. `HL7_SKILL_DIR` is this installed skill directory, `HL7_RUN_DIR` is a per-meeting runtime directory outside the skill, and `HL7_PYTHON` is the Python interpreter with `scripts/requirements.txt` installed.
 
 ```bash
 "$HL7_PYTHON" "$HL7_SKILL_DIR/scripts/confluence.py" snapshot \
-  --host localhost:9333 --tab "$HL7_NOTES_TAB" \
+  --host localhost:9334 --tab "$HL7_NOTES_TAB" \
   --page-id "$HL7_PAGE_ID" --draft-id "$HL7_DRAFT_ID" \
   --output-dir "$HL7_RUN_DIR/confluence"
 ```
@@ -51,7 +95,7 @@ Each conflict/error has `{issue, code, message}` plus available source evidence.
 
 ```bash
 "$HL7_PYTHON" "$HL7_SKILL_DIR/scripts/confluence.py" watch \
-  --host localhost:9333 --tab "$HL7_NOTES_TAB" \
+  --host localhost:9334 --tab "$HL7_NOTES_TAB" \
   --page-id "$HL7_PAGE_ID" --draft-id "$HL7_DRAFT_ID" \
   --output-dir "$HL7_RUN_DIR/confluence-watch" \
   --poll-seconds 5 --settle-seconds 15 --max-duration 14400
@@ -63,7 +107,7 @@ For a persistent workstation process, launch that command through the user's ser
 systemd-run --user --unit "$HL7_WATCH_UNIT" --collect \
   --property=RuntimeMaxSec=5h \
   "$HL7_PYTHON" "$HL7_SKILL_DIR/scripts/confluence.py" watch \
-  --host localhost:9333 --tab "$HL7_NOTES_TAB" \
+  --host localhost:9334 --tab "$HL7_NOTES_TAB" \
   --page-id "$HL7_PAGE_ID" --draft-id "$HL7_DRAFT_ID" \
   --output-dir "$HL7_RUN_DIR/confluence-watch" --max-duration 14400
 ```
@@ -106,7 +150,7 @@ Both whole text and complete HTML structure must match. The structural compariso
 
 ```bash
 "$HL7_PYTHON" "$HL7_SKILL_DIR/scripts/confluence.py" update-note \
-  --host localhost:9333 --tab "$HL7_NOTES_TAB" \
+  --host localhost:9334 --tab "$HL7_NOTES_TAB" \
   --page-id "$HL7_PAGE_ID" --draft-id "$HL7_DRAFT_ID" \
   --output-dir "$HL7_RUN_DIR/confluence" --action "$HL7_RUN_DIR/note-action.json"
 ```
